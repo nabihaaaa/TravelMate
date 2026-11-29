@@ -38,6 +38,25 @@ class _PackingScreenState extends State<PackingScreen> {
 
   String _selectedFilter = 'All';
 
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _tripCardColor =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
+  Color get _tripCardText =>
+      _isDark ? _scheme.onPrimaryContainer : Colors.black87;
+  Color get _tripCardMuted =>
+      _isDark ? _scheme.onPrimaryContainer : Colors.black54;
+  Color get _accent => _isDark ? _scheme.primary : const Color(0xFFAE526A);
+  Color get _trackColor => _isDark ? _scheme.surface : const Color(0xFFFFCDD5);
+  Color get _chipColor =>
+      _isDark ? _scheme.surfaceContainerHigh : const Color(0xFFF5E7E8);
+  Color get _chipText => _isDark ? _scheme.onSurface : Colors.black87;
+  Color get _selectedChipText => _isDark ? _scheme.onPrimary : Colors.white;
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _itemIcon =>
+      _isDark ? _scheme.onSurfaceVariant : const Color(0xFF75545D);
+
   List<PackingItem> get _items => _service.packingFor(widget.trip.id);
 
   List<PackingItem> get _visibleItems {
@@ -268,7 +287,7 @@ class _PackingScreenState extends State<PackingScreen> {
 
   Widget _buildTripCard(int packed, int total, int percentage) {
     return Card(
-      color: const Color(0xFFF9E5E7),
+      color: _tripCardColor,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -279,13 +298,14 @@ class _PackingScreenState extends State<PackingScreen> {
                 Expanded(
                   child: Text(
                     widget.trip.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
+                      color: _tripCardText,
                     ),
                   ),
                 ),
-                const Icon(Icons.luggage_outlined, color: Color(0xFFAE526A)),
+                Icon(Icons.luggage_outlined, color: _accent),
               ],
             ),
             const SizedBox(height: 4),
@@ -293,7 +313,7 @@ class _PackingScreenState extends State<PackingScreen> {
               '${_formatDate(widget.trip.startDate)} – '
               '${_formatDate(widget.trip.endDate)}, '
               '${widget.trip.endDate.year}',
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: _tripCardMuted),
             ),
             const SizedBox(height: 12),
             Row(
@@ -301,9 +321,12 @@ class _PackingScreenState extends State<PackingScreen> {
               children: [
                 Text(
                   '$packed of $total items packed',
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(fontSize: 12, color: _tripCardText),
                 ),
-                Text('$percentage%', style: const TextStyle(fontSize: 12)),
+                Text(
+                  '$percentage%',
+                  style: TextStyle(fontSize: 12, color: _tripCardText),
+                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -311,8 +334,8 @@ class _PackingScreenState extends State<PackingScreen> {
               value: total == 0 ? 0 : packed / total,
               minHeight: 7,
               borderRadius: BorderRadius.circular(8),
-              backgroundColor: const Color(0xFFFFCDD5),
-              color: const Color(0xFFAE526A),
+              backgroundColor: _trackColor,
+              color: _accent,
             ),
           ],
         ),
@@ -331,10 +354,10 @@ class _PackingScreenState extends State<PackingScreen> {
           selected: selected,
           showCheckmark: false,
           shape: const StadiumBorder(),
-          selectedColor: const Color(0xFFAE526A),
-          backgroundColor: const Color(0xFFF5E7E8),
+          selectedColor: _accent,
+          backgroundColor: _chipColor,
           labelStyle: TextStyle(
-            color: selected ? Colors.white : Colors.black87,
+            color: selected ? _selectedChipText : _chipText,
             fontSize: 12,
           ),
           onSelected: (_) {
@@ -349,7 +372,7 @@ class _PackingScreenState extends State<PackingScreen> {
 
   Widget _buildItemList(List<PackingItem> items) {
     return Card(
-      color: Colors.white,
+      color: _cardColor,
       child: Column(
         children: [
           for (int i = 0; i < items.length; i++) ...[
@@ -357,13 +380,13 @@ class _PackingScreenState extends State<PackingScreen> {
               children: [
                 Checkbox(
                   value: items[i].isPacked,
-                  activeColor: const Color(0xFFAE526A),
+                  activeColor: _accent,
                   onChanged: (value) => _togglePacked(items[i], value),
                 ),
                 Icon(
                   _iconFor(items[i].name, items[i].category),
                   size: 18,
-                  color: const Color(0xFF75545D),
+                  color: _itemIcon,
                 ),
                 const SizedBox(width: 10),
                 Expanded(

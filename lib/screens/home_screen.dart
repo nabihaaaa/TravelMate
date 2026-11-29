@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../models/trip.dart';
 import '../routes.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -127,6 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextTrip = _nextTrip(allTrips);
 
     return Scaffold(
+      drawer: AppDrawer(
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
+      ),
+
       appBar: AppBar(
         title: const Text('My Trips'),
         centerTitle: true,

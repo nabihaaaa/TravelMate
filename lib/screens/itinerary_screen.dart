@@ -18,8 +18,19 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
   static const Color _pink = Color(0xFFC15E76);
   static const Color _darkPink = Color(0xFF91485D);
-  static const Color _lightPink = Color(0xFFF9E5E7);
-  static const Color _background = Color(0xFFFFF8F7);
+
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _background => _isDark ? _scheme.surface : const Color(0xFFFFF8F7);
+  Color get _lightPink =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
+  Color get _accentText => _isDark ? _scheme.onPrimaryContainer : _darkPink;
+  Color get _accentIcon => _isDark ? _scheme.primary : _darkPink;
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _borderColor =>
+      _isDark ? _scheme.outlineVariant : const Color(0xFFF0DCDD);
+  Color get _mutedText => _isDark ? _scheme.onSurfaceVariant : Colors.black54;
 
   late DateTime _selectedDate;
   bool _saving = false;
@@ -341,22 +352,22 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'YOUR TRIP',
                   style: TextStyle(
                     fontSize: 10,
                     letterSpacing: 1.3,
                     fontWeight: FontWeight.bold,
-                    color: _darkPink,
+                    color: _accentText,
                   ),
                 ),
                 const SizedBox(height: 7),
                 Text(
                   widget.trip.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: _darkPink,
+                    color: _accentText,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -364,7 +375,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                   '${_formatShortDate(widget.trip.startDate)} – '
                   '${_formatShortDate(widget.trip.endDate)}, '
                   '${widget.trip.endDate.year}',
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  style: TextStyle(fontSize: 12, color: _accentText),
                 ),
               ],
             ),
@@ -372,7 +383,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: _cardColor,
               borderRadius: BorderRadius.circular(13),
             ),
             child: const Icon(
@@ -405,7 +416,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
               selectedColor: _pink,
               backgroundColor: _lightPink,
               labelStyle: TextStyle(
-                color: selected ? Colors.white : _darkPink,
+                color: selected ? Colors.white : _accentText,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -427,11 +438,11 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
       margin: const EdgeInsets.only(bottom: 9),
       elevation: 1,
       shadowColor: Colors.black12,
-      color: Colors.white,
+      color: _cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        leading: const Icon(Icons.schedule, color: _darkPink, size: 23),
+        leading: Icon(Icons.schedule, color: _accentIcon, size: 23),
         title: Text(
           activity.title,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -441,16 +452,12 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
           child: Text(
             '${activity.startTime}'
             '${activity.location.isNotEmpty ? '\n${activity.location}' : ''}',
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.5,
-              color: Colors.black54,
-            ),
+            style: TextStyle(fontSize: 12, height: 1.5, color: _mutedText),
           ),
         ),
         isThreeLine: activity.location.isNotEmpty,
         trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: _darkPink),
+          icon: Icon(Icons.more_vert, color: _accentIcon),
           onSelected: (value) {
             if (value == 'edit') {
               _showActivityForm(activity: activity);
@@ -507,10 +514,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                     ),
                     Text(
                       '${activities.length} activities',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
+                      style: TextStyle(fontSize: 12, color: _mutedText),
                     ),
                   ],
                 ),
@@ -519,23 +523,27 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                   Container(
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: _cardColor,
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(Icons.event_note_outlined, size: 42, color: _pink),
-                        SizedBox(height: 10),
-                        Text(
+                        const Icon(
+                          Icons.event_note_outlined,
+                          size: 42,
+                          color: _pink,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
                           'No activities planned for this day.',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
                         Text(
                           'Tap Add Activity to start planning.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                          style: TextStyle(fontSize: 12, color: _mutedText),
                         ),
                       ],
                     ),
@@ -547,9 +555,9 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: _background,
-              border: Border(top: BorderSide(color: Color(0xFFF0DCDD))),
+              border: Border(top: BorderSide(color: _borderColor)),
             ),
             child: SizedBox(
               width: double.infinity,

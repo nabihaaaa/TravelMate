@@ -54,7 +54,21 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   ];
 
   static const Color _pink = Color(0xFFC15E76);
-  static const Color _lightPink = Color(0xFFFFEEEE);
+
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _summaryColor =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFFFEEEE);
+  Color get _summaryAccent => _isDark ? _scheme.onPrimaryContainer : _pink;
+  Color get _accent => _isDark ? _scheme.primary : _pink;
+  Color get _trackColor => _isDark ? _scheme.surface : const Color(0xFFFFCDD5);
+  Color get _chipColor =>
+      _isDark ? _scheme.surfaceContainerHigh : const Color(0xFFF5E7E8);
+  Color get _chipText => _isDark ? _scheme.onSurface : Colors.black87;
+  Color get _selectedChipText => _isDark ? _scheme.onPrimary : Colors.white;
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _mutedText => _isDark ? _scheme.onSurfaceVariant : Colors.black54;
 
   String _selectedFilter = 'All';
 
@@ -450,7 +464,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final overBudget = remaining != null && remaining < 0;
 
     return Card(
-      color: _lightPink,
+      color: _summaryColor,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -476,7 +490,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               minWidth: 28,
                               minHeight: 28,
                             ),
-                            color: _pink,
+                            color: _summaryAccent,
                           ),
                         ],
                       ),
@@ -495,9 +509,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Total Spent',
-                      style: TextStyle(fontSize: 12, color: _pink),
+                      style: TextStyle(fontSize: 12, color: _summaryAccent),
                     ),
                     const SizedBox(height: 5),
                     Text(
@@ -513,7 +527,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             ),
             const SizedBox(height: 12),
             if (budget == null)
-              TextButton(onPressed: _setBudget, child: const Text('Set budget'))
+              TextButton(
+                onPressed: _setBudget,
+                style: TextButton.styleFrom(foregroundColor: _summaryAccent),
+                child: const Text('Set budget'),
+              )
             else ...[
               LinearProgressIndicator(
                 value: budget <= 0
@@ -521,8 +539,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     : (total / budget).clamp(0.0, 1.0).toDouble(),
                 minHeight: 7,
                 borderRadius: BorderRadius.circular(8),
-                backgroundColor: const Color(0xFFFFCDD5),
-                color: overBudget ? Colors.red : _pink,
+                backgroundColor: _trackColor,
+                color: overBudget ? Colors.red : _accent,
               ),
               const SizedBox(height: 7),
               Row(
@@ -559,10 +577,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           selected: selected,
           showCheckmark: false,
           shape: const StadiumBorder(),
-          selectedColor: _pink,
-          backgroundColor: const Color(0xFFF5E7E8),
+          selectedColor: _accent,
+          backgroundColor: _chipColor,
           labelStyle: TextStyle(
-            color: selected ? Colors.white : Colors.black87,
+            color: selected ? _selectedChipText : _chipText,
             fontSize: 11,
           ),
           onSelected: (_) {
@@ -577,7 +595,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   Widget _buildExpenseList(List<Expense> expenses) {
     return Card(
-      color: Colors.white,
+      color: _cardColor,
       child: Column(
         children: [
           for (int i = 0; i < expenses.length; i++) ...[
@@ -625,7 +643,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   const SizedBox(height: 3),
                   Text(
                     '${expense.category} · ${_formatDate(expense.date)}',
-                    style: const TextStyle(fontSize: 11, color: Colors.black54),
+                    style: TextStyle(fontSize: 11, color: _mutedText),
                   ),
                 ],
               ),
@@ -656,6 +674,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   Color _iconBackground(String category) {
+    if (_isDark) return _scheme.surface;
+
     switch (category) {
       case 'Food':
         return const Color(0xFFFFE9D8);
@@ -669,11 +689,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Color _iconColor(String category) {
     switch (category) {
       case 'Food':
-        return Colors.deepOrange;
+        return _isDark ? Colors.orange.shade200 : Colors.deepOrange;
       case 'Transport':
-        return Colors.deepPurple;
+        return _isDark ? Colors.deepPurple.shade200 : Colors.deepPurple;
       default:
-        return const Color(0xFFAE526A);
+        return _isDark ? _scheme.primary : const Color(0xFFAE526A);
     }
   }
 

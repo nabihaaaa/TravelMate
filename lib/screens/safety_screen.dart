@@ -18,8 +18,21 @@ class _SafetyScreenState extends State<SafetyScreen> {
 
   static const Color _pink = Color(0xFFC15E76);
   static const Color _darkPink = Color(0xFF91485D);
-  static const Color _background = Color(0xFFFFF7F6);
-  static const Color _lightPink = Color(0xFFF9E5E7);
+
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _background => _isDark ? _scheme.surface : const Color(0xFFFFF7F6);
+  Color get _lightPink =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
+  Color get _sectionIcon => _isDark ? _scheme.onPrimaryContainer : _pink;
+  Color get _accentText => _isDark ? _scheme.onPrimaryContainer : _darkPink;
+  Color get _editIcon => _isDark ? _scheme.primary : _darkPink;
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _borderColor =>
+      _isDark ? _scheme.outlineVariant : const Color(0xFFF2E3E3);
+  Color get _mutedText => _isDark ? _scheme.onSurfaceVariant : Colors.black54;
+  Color get _bodyText => _isDark ? _scheme.onSurface : Colors.black87;
 
   bool _saving = false;
 
@@ -315,7 +328,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _cardColor,
         borderRadius: BorderRadius.circular(19),
       ),
       child: child,
@@ -336,7 +349,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
             color: _lightPink,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: _pink, size: 21),
+          child: Icon(icon, color: _sectionIcon, size: 21),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -351,10 +364,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(fontSize: 11, color: Colors.black54),
-              ),
+              Text(subtitle, style: TextStyle(fontSize: 11, color: _mutedText)),
             ],
           ),
         ),
@@ -374,11 +384,11 @@ class _SafetyScreenState extends State<SafetyScreen> {
           ),
           const SizedBox(height: 12),
           if (_contacts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 'No trusted contacts added yet.',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: _mutedText),
               ),
             )
           else
@@ -389,7 +399,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: _lightPink,
-                  foregroundColor: _darkPink,
+                  foregroundColor: _accentText,
                   child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
                 ),
                 title: Text(
@@ -426,7 +436,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Add Contact'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: _darkPink,
+                foregroundColor: _accentText,
                 backgroundColor: _lightPink,
                 side: BorderSide.none,
               ),
@@ -453,7 +463,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
             decoration: BoxDecoration(
               color: _background,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const Color(0xFFF2E3E3)),
+              border: Border.all(color: _borderColor),
             ),
             child: Row(
               children: [
@@ -478,9 +488,9 @@ class _SafetyScreenState extends State<SafetyScreen> {
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Tap the time to change your daily reminder.',
-            style: TextStyle(fontSize: 10, color: Colors.black54),
+            style: TextStyle(fontSize: 10, color: _mutedText),
           ),
         ],
       ),
@@ -510,7 +520,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                     _service.safetyNotes[widget.trip.id] = value;
                   },
                 ),
-                icon: const Icon(Icons.edit_outlined, color: _darkPink),
+                icon: Icon(Icons.edit_outlined, color: _editIcon),
               ),
             ],
           ),
@@ -519,7 +529,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFF2E3E3)),
+              border: Border.all(color: _borderColor),
               borderRadius: BorderRadius.circular(13),
             ),
             child: Text(
@@ -529,7 +539,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.6,
-                color: _notes.isEmpty ? Colors.black54 : Colors.black87,
+                color: _notes.isEmpty ? _mutedText : _bodyText,
               ),
             ),
           ),
@@ -561,7 +571,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                     _service.emergencyInfo[widget.trip.id] = value;
                   },
                 ),
-                icon: const Icon(Icons.edit_outlined, color: _darkPink),
+                icon: Icon(Icons.edit_outlined, color: _editIcon),
               ),
             ],
           ),
@@ -580,14 +590,14 @@ class _SafetyScreenState extends State<SafetyScreen> {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.6,
-                color: _emergency.isEmpty ? Colors.black54 : Colors.black87,
+                color: _emergency.isEmpty ? _mutedText : _bodyText,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'For immediate danger, contact local emergency services.',
-            style: TextStyle(fontSize: 10, color: Colors.black54),
+            style: TextStyle(fontSize: 10, color: _mutedText),
           ),
         ],
       ),

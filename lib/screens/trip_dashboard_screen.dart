@@ -11,6 +11,7 @@ import '../models/trip.dart';
 import '../routes.dart';
 import '../services/trip_service.dart';
 import 'safety_screen.dart';
+import '../widgets/app_drawer.dart';
 
 class TripDashboardScreen extends StatefulWidget {
   const TripDashboardScreen({super.key, required this.trip});
@@ -69,6 +70,13 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      endDrawer: AppDrawer(
+        trip: trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
+      ),
+
       appBar: AppBar(
         title: const Text('Trip Dashboard'),
         centerTitle: true,
@@ -79,6 +87,13 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
             icon: const Icon(Icons.edit),
             tooltip: 'Edit trip',
             onPressed: _editTrip,
+          ),
+          Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.menu),
+              tooltip: 'Open menu',
+              onPressed: () => Scaffold.of(context).openEndDrawer(),
+            ),
           ),
         ],
       ),
