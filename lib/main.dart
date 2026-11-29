@@ -23,6 +23,32 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
+// One place for the app's shared look.
+ThemeData _buildTheme(Brightness brightness) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: Colors.pink,
+    brightness: brightness,
+  );
+
+  return ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    // Coloured top bar on every screen, with the title on the left.
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      backgroundColor: scheme.inversePrimary,
+      foregroundColor: scheme.onSurface,
+      scrolledUnderElevation: 0,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        shape: const StadiumBorder(),
+      ),
+    ),
+  );
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -35,23 +61,9 @@ class MyApp extends StatelessWidget {
           title: 'TravelMate',
           debugShowCheckedModeBanner: false,
 
-          // Light theme.
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Colors.pink,
-              brightness: Brightness.light,
-            ),
-            useMaterial3: true,
-          ),
-
-          // Dark theme.
-          darkTheme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Colors.pink,
-              brightness: Brightness.dark,
-            ),
-            useMaterial3: true,
-          ),
+          // Light and dark themes share the same top bar and button style.
+          theme: _buildTheme(Brightness.light),
+          darkTheme: _buildTheme(Brightness.dark),
 
           // Theme selected by the user.
           themeMode: currentTheme,

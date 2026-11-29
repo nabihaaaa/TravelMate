@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/itinerary_item.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class ItineraryScreen extends StatefulWidget {
   const ItineraryScreen({super.key, required this.trip});
@@ -482,16 +483,14 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         _tripDates.indexWhere((date) => date == _selectedDate) + 1;
 
     return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _pink,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Itinerary',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
       ),
+      backgroundColor: _background,
+      appBar: AppBar(title: const Text('Itinerary')),
       body: Column(
         children: [
           Expanded(
@@ -561,18 +560,10 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
             ),
             child: SizedBox(
               width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: _saving ? null : () => _showActivityForm(),
                 icon: const Icon(Icons.add, size: 19),
                 label: Text(_saving ? 'Saving...' : 'Add Activity'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _pink,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
               ),
             ),
           ),

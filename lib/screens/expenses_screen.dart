@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../models/expense.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key, required this.trip});
@@ -414,7 +415,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         : (total / budget * 100).round();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Expenses · ${widget.trip.name}')),
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
+      ),
+      appBar: AppBar(title: Text('Expenses')),
       body: Column(
         children: [
           Expanded(
@@ -439,16 +446,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: () => _openExpenseForm(),
                 icon: const Icon(Icons.add),
                 label: const Text('Add Expense'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _pink,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: const StadiumBorder(),
-                ),
               ),
             ),
           ),
@@ -483,6 +484,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             style: TextStyle(fontSize: 12),
                           ),
                           IconButton(
+                            tooltip: 'Edit budget',
                             onPressed: _setBudget,
                             icon: const Icon(Icons.edit, size: 15),
                             padding: EdgeInsets.zero,

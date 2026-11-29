@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 import '../services/notification_service.dart';
 
 class SafetyScreen extends StatefulWidget {
@@ -512,6 +513,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                 ),
               ),
               IconButton(
+                tooltip: 'Edit safety notes',
                 onPressed: () => _editText(
                   title: 'Safety Notes',
                   label: 'Hotel, meeting point, plans...',
@@ -563,6 +565,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                 ),
               ),
               IconButton(
+                tooltip: 'Edit emergency information',
                 onPressed: () => _editText(
                   title: 'Emergency Information',
                   label: 'Local emergency number and details',
@@ -607,15 +610,14 @@ class _SafetyScreenState extends State<SafetyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        title: const Text(
-          'Safety',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        centerTitle: true,
-        backgroundColor: _background,
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
       ),
+      backgroundColor: _background,
+      appBar: AppBar(title: const Text('Travel Safety')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         children: [

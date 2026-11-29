@@ -133,13 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (mounted) setState(() {});
         },
       ),
-
-      appBar: AppBar(
-        title: const Text('My Trips'),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: const Text('My Trips')),
       body: Column(
         children: [
           Expanded(

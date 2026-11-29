@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../models/packing_item.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class PackingScreen extends StatefulWidget {
   const PackingScreen({super.key, required this.trip});
@@ -242,6 +243,12 @@ class _PackingScreenState extends State<PackingScreen> {
         : (packedCount / items.length * 100).round();
 
     return Scaffold(
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
+      ),
       appBar: AppBar(title: const Text('Packing List')),
       body: Column(
         children: [
@@ -267,16 +274,10 @@ class _PackingScreenState extends State<PackingScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: _addItem,
                 icon: const Icon(Icons.add),
                 label: const Text('Add Item'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFC15E76),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: const StadiumBorder(),
-                ),
               ),
             ),
           ),

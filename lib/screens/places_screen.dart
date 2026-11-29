@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class PlacesScreen extends StatefulWidget {
   const PlacesScreen({super.key, required this.trip});
@@ -352,16 +353,14 @@ class _PlacesScreenState extends State<PlacesScreen> {
     final places = _filteredPlaces;
 
     return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Places & Map',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-        ),
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
       ),
+      backgroundColor: _background,
+      appBar: AppBar(title: const Text('Places & Map')),
       body: SafeArea(
         child: Column(
           children: [
@@ -417,18 +416,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
               ),
               child: SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
+                child: FilledButton.icon(
                   onPressed: _saving ? null : _addPlace,
                   icon: const Icon(Icons.add, size: 19),
                   label: Text(_saving ? 'Saving...' : 'Add Place'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _darkPink,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
                 ),
               ),
             ),

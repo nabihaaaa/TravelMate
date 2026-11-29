@@ -10,8 +10,8 @@ import '../models/itinerary_item.dart';
 import '../models/trip.dart';
 import '../routes.dart';
 import '../services/trip_service.dart';
-import 'safety_screen.dart';
 import '../widgets/app_drawer.dart';
+import 'safety_screen.dart';
 
 class TripDashboardScreen extends StatefulWidget {
   const TripDashboardScreen({super.key, required this.trip});
@@ -76,12 +76,8 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
           if (mounted) setState(() {});
         },
       ),
-
       appBar: AppBar(
         title: const Text('Trip Dashboard'),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
