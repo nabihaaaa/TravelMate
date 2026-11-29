@@ -4,6 +4,7 @@ import '../models/itinerary_item.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/trip_header_card.dart';
 
 class ItineraryScreen extends StatefulWidget {
   const ItineraryScreen({super.key, required this.trip});
@@ -341,60 +342,13 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
   }
 
   Widget _buildTripCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _lightPink,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'YOUR TRIP',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 1.3,
-                    fontWeight: FontWeight.bold,
-                    color: _accentText,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  widget.trip.name,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: _accentText,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  '${_formatShortDate(widget.trip.startDate)} – '
-                  '${_formatShortDate(widget.trip.endDate)}, '
-                  '${widget.trip.endDate.year}',
-                  style: TextStyle(fontSize: 12, color: _accentText),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _cardColor,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Icon(
-              Icons.calendar_month_outlined,
-              color: _pink,
-              size: 25,
-            ),
-          ),
-        ],
-      ),
+    return TripHeaderCard(
+      tripName: widget.trip.name,
+      dates:
+          '${_formatShortDate(widget.trip.startDate)} – '
+          '${_formatShortDate(widget.trip.endDate)}, '
+          '${widget.trip.endDate.year}',
+      icon: Icons.calendar_month_outlined,
     );
   }
 
@@ -418,7 +372,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
               backgroundColor: _lightPink,
               labelStyle: TextStyle(
                 color: selected ? Colors.white : _accentText,
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
               shape: const StadiumBorder(),
@@ -446,14 +400,14 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         leading: Icon(Icons.schedule, color: _accentIcon, size: 23),
         title: Text(
           activity.title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Text(
             '${activity.startTime}'
             '${activity.location.isNotEmpty ? '\n${activity.location}' : ''}',
-            style: TextStyle(fontSize: 12, height: 1.5, color: _mutedText),
+            style: TextStyle(fontSize: 14, height: 1.5, color: _mutedText),
           ),
         ),
         isThreeLine: activity.location.isNotEmpty,
@@ -507,13 +461,13 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                     Text(
                       'Day $dayNumber · ${_formatShortDate(_selectedDate)}',
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     Text(
                       '${activities.length} activities',
-                      style: TextStyle(fontSize: 12, color: _mutedText),
+                      style: TextStyle(fontSize: 15, color: _mutedText),
                     ),
                   ],
                 ),
@@ -536,13 +490,16 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                         const Text(
                           'No activities planned for this day.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         Text(
                           'Tap Add Activity to start planning.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: _mutedText),
+                          style: TextStyle(fontSize: 15, color: _mutedText),
                         ),
                       ],
                     ),

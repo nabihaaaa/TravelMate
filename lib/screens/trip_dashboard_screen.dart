@@ -132,15 +132,17 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
             Text(
               '${_formatDate(trip.startDate)} - '
               '${_formatDate(trip.endDate)}',
+              style: const TextStyle(fontSize: 15),
             ),
             const SizedBox(height: 4),
             Text(
               '${trip.destination} · ${trip.days} '
               '${trip.days == 1 ? 'day' : 'days'}',
+              style: const TextStyle(fontSize: 15),
             ),
             if (trip.notes.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(trip.notes),
+              Text(trip.notes, style: const TextStyle(fontSize: 15)),
             ],
           ],
         ),
@@ -172,19 +174,26 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
                 children: [
                   Icon(icon, size: 18, color: scheme.primary),
                   const SizedBox(width: 6),
-                  Text(label, style: TextStyle(color: scheme.primary)),
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 15, color: scheme.primary),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 value,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                    ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               LinearProgressIndicator(value: progress),
               const SizedBox(height: 8),
-              Text(caption, style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                caption,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontSize: 14),
+              ),
             ],
           ),
         ),
@@ -255,26 +264,30 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
               title: Text(
                 'Up Next',
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                    ?.copyWith(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               trailing: TextButton(
                 onPressed: () => _go(Routes.itinerary),
-                child: const Text('See all'),
+                child: const Text('See all', style: TextStyle(fontSize: 15)),
               ),
             ),
             if (upcoming.isEmpty)
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Text('No upcoming activities'),
+                child: Text(
+                  'No upcoming activities',
+                  style: TextStyle(fontSize: 15),
+                ),
               )
             else
               ...upcoming.map(
                 (item) => ListTile(
                   leading: const Icon(Icons.schedule),
-                  title: Text(item.title),
+                  title: Text(item.title, style: const TextStyle(fontSize: 16)),
                   subtitle: Text(
                     '${_formatDate(item.date)} · ${item.startTime} · '
                     '${item.location}',
+                    style: const TextStyle(fontSize: 15),
                   ),
                 ),
               ),
@@ -331,10 +344,11 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.map),
-            title: const Text('Places & Map'),
+            title: const Text('Places & Map', style: TextStyle(fontSize: 16)),
             subtitle: Text(
               '${places.length} saved '
               '${places.length == 1 ? 'place' : 'places'}',
+              style: const TextStyle(fontSize: 15),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _go(Routes.places),
@@ -348,8 +362,11 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.event_note),
-        title: const Text('Itinerary'),
-        subtitle: const Text('Plan your trip day by day'),
+        title: const Text('Itinerary', style: TextStyle(fontSize: 16)),
+        subtitle: const Text(
+          'Plan your trip day by day',
+          style: TextStyle(fontSize: 15),
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => _go(Routes.itinerary),
       ),
@@ -360,8 +377,11 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.health_and_safety_outlined),
-        title: const Text('Travel Safety'),
-        subtitle: const Text('Trusted contacts and check-in reminders'),
+        title: const Text('Travel Safety', style: TextStyle(fontSize: 16)),
+        subtitle: const Text(
+          'Trusted contacts and check-in reminders',
+          style: TextStyle(fontSize: 15),
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () async {
           await Navigator.push(

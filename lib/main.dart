@@ -40,6 +40,13 @@ ThemeData _buildTheme(Brightness brightness) {
       foregroundColor: scheme.onSurface,
       scrolledUnderElevation: 0,
     ),
+    // Solid pink buttons in popups, such as Add, Save and Delete.
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFFC15E76),
+        foregroundColor: Colors.white,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),

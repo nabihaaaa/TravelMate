@@ -435,7 +435,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 if (expenses.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No expenses in this category.')),
+                    child: Center(
+                      child: Text(
+                        'No expenses in this category.',
+                        style: TextStyle(fontSize: 15),
+                      ),
+                    ),
                   )
                 else
                   _buildExpenseList(expenses),
@@ -481,7 +486,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         children: [
                           const Text(
                             'Total Budget',
-                            style: TextStyle(fontSize: 12),
+                            style: TextStyle(fontSize: 14),
                           ),
                           IconButton(
                             tooltip: 'Edit budget',
@@ -513,7 +518,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   children: [
                     Text(
                       'Total Spent',
-                      style: TextStyle(fontSize: 12, color: _summaryAccent),
+                      style: TextStyle(fontSize: 14, color: _summaryAccent),
                     ),
                     const SizedBox(height: 5),
                     Text(
@@ -553,10 +558,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       overBudget
                           ? 'Over budget by ${_money(-remaining, decimals: false)}'
                           : '${_money(remaining!, decimals: false)} remaining',
-                      style: const TextStyle(fontSize: 11),
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
-                  Text('$percentage%', style: const TextStyle(fontSize: 11)),
+                  Text('$percentage%', style: const TextStyle(fontSize: 13)),
                 ],
               ),
             ],
@@ -583,7 +588,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           backgroundColor: _chipColor,
           labelStyle: TextStyle(
             color: selected ? _selectedChipText : _chipText,
-            fontSize: 11,
+            fontSize: 14,
           ),
           onSelected: (_) {
             setState(() => _selectedFilter = label);
@@ -638,14 +643,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   Text(
                     expense.title,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     '${expense.category} · ${_formatDate(expense.date)}',
-                    style: TextStyle(fontSize: 11, color: _mutedText),
+                    style: TextStyle(fontSize: 14, color: _mutedText),
                   ),
                 ],
               ),
@@ -653,7 +658,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             const SizedBox(width: 6),
             Text(
               _money(expense.amount),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert, size: 20),

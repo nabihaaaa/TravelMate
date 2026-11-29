@@ -9,6 +9,7 @@ import '../models/packing_item.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/trip_header_card.dart';
 
 class PackingScreen extends StatefulWidget {
   const PackingScreen({super.key, required this.trip});
@@ -42,18 +43,12 @@ class _PackingScreenState extends State<PackingScreen> {
   // Colours that change with the theme (light mode keeps the original look).
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   ColorScheme get _scheme => Theme.of(context).colorScheme;
-  Color get _tripCardColor =>
-      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
   Color get _tripCardText =>
-      _isDark ? _scheme.onPrimaryContainer : Colors.black87;
-  Color get _tripCardMuted =>
-      _isDark ? _scheme.onPrimaryContainer : Colors.black54;
-  Color get _accent => _isDark ? _scheme.primary : const Color(0xFFAE526A);
+      _isDark ? _scheme.onPrimaryContainer : const Color(0xFF91485D);
+  Color get _accent => _isDark ? _scheme.primary : const Color(0xFFC15E76);
   Color get _trackColor => _isDark ? _scheme.surface : const Color(0xFFFFCDD5);
   Color get _chipColor =>
-      _isDark ? _scheme.surfaceContainerHigh : const Color(0xFFF5E7E8);
-  Color get _chipText => _isDark ? _scheme.onSurface : Colors.black87;
-  Color get _selectedChipText => _isDark ? _scheme.onPrimary : Colors.white;
+      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
   Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
   Color get _itemIcon =>
       _isDark ? _scheme.onSurfaceVariant : const Color(0xFF75545D);
@@ -257,13 +252,18 @@ class _PackingScreenState extends State<PackingScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               children: [
                 _buildTripCard(packedCount, items.length, percentage),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _buildFilters(),
                 const SizedBox(height: 8),
                 if (visibleItems.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No items in this category.')),
+                    child: Center(
+                      child: Text(
+                        'No items in this category.',
+                        style: TextStyle(fontSize: 15),
+                      ),
+                    ),
                   )
                 else
                   _buildItemList(visibleItems),
@@ -287,66 +287,45 @@ class _PackingScreenState extends State<PackingScreen> {
   }
 
   Widget _buildTripCard(int packed, int total, int percentage) {
-    return Card(
-      color: _tripCardColor,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.trip.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: _tripCardText,
-                    ),
-                  ),
-                ),
-                Icon(Icons.luggage_outlined, color: _accent),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${_formatDate(widget.trip.startDate)} – '
-              '${_formatDate(widget.trip.endDate)}, '
-              '${widget.trip.endDate.year}',
-              style: TextStyle(fontSize: 12, color: _tripCardMuted),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '$packed of $total items packed',
-                  style: TextStyle(fontSize: 12, color: _tripCardText),
-                ),
-                Text(
-                  '$percentage%',
-                  style: TextStyle(fontSize: 12, color: _tripCardText),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: total == 0 ? 0 : packed / total,
-              minHeight: 7,
-              borderRadius: BorderRadius.circular(8),
-              backgroundColor: _trackColor,
-              color: _accent,
-            ),
-          ],
-        ),
+    return TripHeaderCard(
+      tripName: widget.trip.name,
+      dates:
+          '${_formatDate(widget.trip.startDate)} – '
+          '${_formatDate(widget.trip.endDate)}, '
+          '${widget.trip.endDate.year}',
+      icon: Icons.luggage_outlined,
+      bottom: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$packed of $total items packed',
+                style: TextStyle(fontSize: 15, color: _tripCardText),
+              ),
+              Text(
+                '$percentage%',
+                style: TextStyle(fontSize: 15, color: _tripCardText),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : packed / total,
+            minHeight: 7,
+            borderRadius: BorderRadius.circular(8),
+            backgroundColor: _trackColor,
+            color: _accent,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildFilters() {
     return Wrap(
-      spacing: 6,
+      spacing: 8,
+      runSpacing: 8,
       children: _filters.map((label) {
         final selected = _selectedFilter == label;
 
@@ -355,11 +334,12 @@ class _PackingScreenState extends State<PackingScreen> {
           selected: selected,
           showCheckmark: false,
           shape: const StadiumBorder(),
-          selectedColor: _accent,
+          selectedColor: const Color(0xFFC15E76),
           backgroundColor: _chipColor,
           labelStyle: TextStyle(
-            color: selected ? _selectedChipText : _chipText,
-            fontSize: 12,
+            color: selected ? Colors.white : _tripCardText,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
           onSelected: (_) {
             setState(() {
@@ -394,7 +374,7 @@ class _PackingScreenState extends State<PackingScreen> {
                   child: Text(
                     items[i].name,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 16,
                       decoration: items[i].isPacked
                           ? TextDecoration.lineThrough
                           : null,

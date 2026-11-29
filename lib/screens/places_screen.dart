@@ -239,7 +239,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
           hintText: 'Search for places...',
           prefixIcon: Icon(Icons.search, size: 20),
           border: InputBorder.none,
-          hintStyle: TextStyle(fontSize: 13),
+          hintStyle: TextStyle(fontSize: 15),
         ),
       ),
     );
@@ -314,7 +314,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   Text(
                     place.name,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -328,7 +328,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                           place.address,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: _mutedText),
+                          style: TextStyle(fontSize: 14, color: _mutedText),
                         ),
                       ),
                     ],
@@ -374,7 +374,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   const SizedBox(height: 20),
                   const Text(
                     'Saved Places',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
                   if (places.isEmpty)
@@ -392,13 +392,16 @@ class _PlacesScreenState extends State<PlacesScreen> {
                             _searchQuery.isEmpty
                                 ? 'No saved places yet.'
                                 : 'No places found.',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 5),
                           Text(
                             'Add a place to keep track of your destinations.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: _mutedText),
+                            style: TextStyle(fontSize: 15, color: _mutedText),
                           ),
                         ],
                       ),
