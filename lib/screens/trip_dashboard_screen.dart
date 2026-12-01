@@ -11,6 +11,7 @@ import '../models/trip.dart';
 import '../routes.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/trip_reminder_card.dart';
 import 'safety_screen.dart';
 
 class TripDashboardScreen extends StatefulWidget {
@@ -107,6 +108,7 @@ class _TripDashboardScreenState extends State<TripDashboardScreen> {
             ),
           ),
           _buildUpNextCard(),
+          TripReminderCard(trip: trip),
           _buildPlacesCard(),
           _buildItineraryCard(),
           _buildSafetyCard(),

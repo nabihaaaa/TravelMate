@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/itinerary_item.dart';
 import '../models/trip.dart';
+import '../services/notification_service.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/trip_header_card.dart';
@@ -165,6 +166,13 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         ? const TimeOfDay(hour: 9, minute: 0)
         : _parseTime(activity.startTime);
 
+    // Reminder switch: starts on if this activity already has a reminder.
+    final notifications = NotificationService.instance;
+    bool remind = isEditing
+        ? await notifications.hasActivityReminder(activity.id)
+        : false;
+    if (!mounted) return;
+
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -231,6 +239,19 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                         }
                       },
                     ),
+                    // Reminder switch (Person 6). Hidden in Chrome since
+                    // notifications only work on Android.
+                    if (notifications.isSupported)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const Icon(
+                          Icons.notifications_active_outlined,
+                        ),
+                        title: const Text('Remind me 30 min before'),
+                        value: remind,
+                        onChanged: (value) =>
+                            updateDialog(() => remind = value),
+                      ),
                     const SizedBox(height: 14),
                     TextFormField(
                       initialValue: location,
@@ -279,12 +300,15 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
     if (result != true || !mounted) return;
 
+    final ItineraryItem saved;
+
     if (isEditing) {
       activity.title = title.trim();
       activity.date = selectedDate;
       activity.startTime = _formatTime(selectedTime);
       activity.location = location.trim();
       activity.notes = notes.trim();
+      saved = activity;
     } else {
       final newActivity = ItineraryItem(
         id: _service.nextItineraryId(),
@@ -297,13 +321,61 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
       );
 
       _service.itinerary.add(newActivity);
+      saved = newActivity;
     }
 
     setState(() {
       _selectedDate = selectedDate;
     });
 
-    await _save(isEditing ? 'Activity updated!' : 'Activity added!');
+    final reminderNote = await _updateActivityReminder(saved, remind);
+    await _save(
+      (isEditing ? 'Activity updated!' : 'Activity added!') + reminderNote,
+    );
+  }
+
+  // Turns the activity's reminder on or off to match the switch (Person 6).
+  // Returns extra text for the snackbar, or '' if there's nothing to add.
+  Future<String> _updateActivityReminder(
+    ItineraryItem activity,
+    bool remind,
+  ) async {
+    final notifications = NotificationService.instance;
+    if (!notifications.isSupported) return '';
+
+    try {
+      // Always clear the old reminder first, in case the time changed.
+      await notifications.cancelActivityReminder(activity.id);
+      if (!remind) return '';
+
+      final time = _parseTime(activity.startTime);
+      final startsAt = DateTime(
+        activity.date.year,
+        activity.date.month,
+        activity.date.day,
+        time.hour,
+        time.minute,
+      );
+
+      const before = Duration(minutes: 30);
+      if (!startsAt.subtract(before).isAfter(DateTime.now())) {
+        return ' Too late to set a reminder.';
+      }
+
+      final allowed = await notifications.requestPermission();
+      if (!allowed) return ' Notifications are turned off.';
+
+      await notifications.scheduleActivityReminder(
+        activityId: activity.id,
+        title: activity.title,
+        location: activity.location,
+        startsAt: startsAt,
+        before: before,
+      );
+      return ' Reminder set.';
+    } catch (error) {
+      return ' Could not set the reminder.';
+    }
   }
 
   Future<void> _deleteActivity(ItineraryItem activity) async {
@@ -337,6 +409,9 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         (item) => item.id == activity.id && item.tripId == widget.trip.id,
       );
     });
+
+    // Don't leave a reminder behind for a deleted activity.
+    await NotificationService.instance.cancelActivityReminder(activity.id);
 
     await _save('Activity deleted!');
   }
