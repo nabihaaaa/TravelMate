@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import '../models/packing_item.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
+import '../widgets/trip_header_card.dart';
 
 class PackingScreen extends StatefulWidget {
   const PackingScreen({super.key, required this.trip});
@@ -37,6 +39,19 @@ class _PackingScreenState extends State<PackingScreen> {
   ];
 
   String _selectedFilter = 'All';
+
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _tripCardText =>
+      _isDark ? _scheme.onPrimaryContainer : const Color(0xFF91485D);
+  Color get _accent => _isDark ? _scheme.primary : const Color(0xFFC15E76);
+  Color get _trackColor => _isDark ? _scheme.surface : const Color(0xFFFFCDD5);
+  Color get _chipColor =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFF9E5E7);
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _itemIcon =>
+      _isDark ? _scheme.onSurfaceVariant : const Color(0xFF75545D);
 
   List<PackingItem> get _items => _service.packingFor(widget.trip.id);
 
@@ -223,6 +238,12 @@ class _PackingScreenState extends State<PackingScreen> {
         : (packedCount / items.length * 100).round();
 
     return Scaffold(
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
+      ),
       appBar: AppBar(title: const Text('Packing List')),
       body: Column(
         children: [
@@ -231,13 +252,18 @@ class _PackingScreenState extends State<PackingScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               children: [
                 _buildTripCard(packedCount, items.length, percentage),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _buildFilters(),
                 const SizedBox(height: 8),
                 if (visibleItems.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No items in this category.')),
+                    child: Center(
+                      child: Text(
+                        'No items in this category.',
+                        style: TextStyle(fontSize: 15),
+                      ),
+                    ),
                   )
                 else
                   _buildItemList(visibleItems),
@@ -248,16 +274,10 @@ class _PackingScreenState extends State<PackingScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: _addItem,
                 icon: const Icon(Icons.add),
                 label: const Text('Add Item'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFC15E76),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: const StadiumBorder(),
-                ),
               ),
             ),
           ),
@@ -267,62 +287,45 @@ class _PackingScreenState extends State<PackingScreen> {
   }
 
   Widget _buildTripCard(int packed, int total, int percentage) {
-    return Card(
-      color: const Color(0xFFF9E5E7),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.trip.name,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const Icon(Icons.luggage_outlined, color: Color(0xFFAE526A)),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${_formatDate(widget.trip.startDate)} – '
-              '${_formatDate(widget.trip.endDate)}, '
-              '${widget.trip.endDate.year}',
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '$packed of $total items packed',
-                  style: const TextStyle(fontSize: 12),
-                ),
-                Text('$percentage%', style: const TextStyle(fontSize: 12)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: total == 0 ? 0 : packed / total,
-              minHeight: 7,
-              borderRadius: BorderRadius.circular(8),
-              backgroundColor: const Color(0xFFFFCDD5),
-              color: const Color(0xFFAE526A),
-            ),
-          ],
-        ),
+    return TripHeaderCard(
+      tripName: widget.trip.name,
+      dates:
+          '${_formatDate(widget.trip.startDate)} – '
+          '${_formatDate(widget.trip.endDate)}, '
+          '${widget.trip.endDate.year}',
+      icon: Icons.luggage_outlined,
+      bottom: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$packed of $total items packed',
+                style: TextStyle(fontSize: 15, color: _tripCardText),
+              ),
+              Text(
+                '$percentage%',
+                style: TextStyle(fontSize: 15, color: _tripCardText),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : packed / total,
+            minHeight: 7,
+            borderRadius: BorderRadius.circular(8),
+            backgroundColor: _trackColor,
+            color: _accent,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildFilters() {
     return Wrap(
-      spacing: 6,
+      spacing: 8,
+      runSpacing: 8,
       children: _filters.map((label) {
         final selected = _selectedFilter == label;
 
@@ -331,11 +334,12 @@ class _PackingScreenState extends State<PackingScreen> {
           selected: selected,
           showCheckmark: false,
           shape: const StadiumBorder(),
-          selectedColor: const Color(0xFFAE526A),
-          backgroundColor: const Color(0xFFF5E7E8),
+          selectedColor: const Color(0xFFC15E76),
+          backgroundColor: _chipColor,
           labelStyle: TextStyle(
-            color: selected ? Colors.white : Colors.black87,
-            fontSize: 12,
+            color: selected ? Colors.white : _tripCardText,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
           onSelected: (_) {
             setState(() {
@@ -349,7 +353,7 @@ class _PackingScreenState extends State<PackingScreen> {
 
   Widget _buildItemList(List<PackingItem> items) {
     return Card(
-      color: Colors.white,
+      color: _cardColor,
       child: Column(
         children: [
           for (int i = 0; i < items.length; i++) ...[
@@ -357,20 +361,20 @@ class _PackingScreenState extends State<PackingScreen> {
               children: [
                 Checkbox(
                   value: items[i].isPacked,
-                  activeColor: const Color(0xFFAE526A),
+                  activeColor: _accent,
                   onChanged: (value) => _togglePacked(items[i], value),
                 ),
                 Icon(
                   _iconFor(items[i].name, items[i].category),
                   size: 18,
-                  color: const Color(0xFF75545D),
+                  color: _itemIcon,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     items[i].name,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 16,
                       decoration: items[i].isPacked
                           ? TextDecoration.lineThrough
                           : null,

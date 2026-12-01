@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../models/trip.dart';
 import '../routes.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -127,12 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextTrip = _nextTrip(allTrips);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Trips'),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
+      drawer: AppDrawer(
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
       ),
+      appBar: AppBar(title: const Text('My Trips')),
       body: Column(
         children: [
           Expanded(
@@ -147,7 +148,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         Padding(
                           padding: const EdgeInsets.all(24),
                           child: Center(
-                            child: Text('No ${_filter.toLowerCase()} trips.'),
+                            child: Text(
+                              'No ${_filter.toLowerCase()} trips.',
+                              style: const TextStyle(fontSize: 15),
+                            ),
                           ),
                         )
                       else
@@ -189,7 +193,10 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 8),
-            Text('Tap Create Trip below to plan your first trip.'),
+            Text(
+              'Tap Create Trip below to plan your first trip.',
+              style: TextStyle(fontSize: 15),
+            ),
           ],
         ),
       ),
@@ -204,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
         color: scheme.surface,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(text, style: TextStyle(fontSize: 12, color: scheme.primary)),
+      child: Text(text, style: TextStyle(fontSize: 14, color: scheme.primary)),
     );
   }
 
@@ -237,7 +244,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       'Next trip',
-                      style: Theme.of(context).textTheme.labelMedium,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(fontSize: 13),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -245,7 +253,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                    Text(_formatRange(trip)),
+                    Text(
+                      _formatRange(trip),
+                      style: const TextStyle(fontSize: 15),
+                    ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
@@ -327,8 +338,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: Icon(Icons.location_on, color: color.shade700),
       ),
-      title: Text(trip.name),
-      subtitle: Text('${trip.destination}\n${_formatRange(trip)}'),
+      title: Text(trip.name, style: const TextStyle(fontSize: 16)),
+      subtitle: Text(
+        '${trip.destination}\n${_formatRange(trip)}',
+        style: const TextStyle(fontSize: 15),
+      ),
       isThreeLine: true,
       trailing: PopupMenuButton<String>(
         onSelected: (value) {

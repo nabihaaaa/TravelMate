@@ -1,7 +1,6 @@
 // OWNER: Person 2 (Se). Placeholder: replace with the Create/Edit Trip form.
 // `trip == null` means CREATE; a Trip means EDIT.
 
-
 import 'package:flutter/material.dart';
 
 import '../models/trip.dart';
@@ -94,9 +93,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
     if (_endDate!.isBefore(_startDate!)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('End date cannot be before start date'),
-        ),
+        const SnackBar(content: Text('End date cannot be before start date')),
       );
       return;
     }
@@ -129,9 +126,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(_isEditing ? 'Trip updated!' : 'Trip created!'),
-      ),
+      SnackBar(content: Text(_isEditing ? 'Trip updated!' : 'Trip created!')),
     );
 
     Navigator.pop(context, true);
@@ -140,9 +135,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Trip' : 'Create Trip'),
-      ),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Trip' : 'Create Trip')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -212,11 +205,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
               const SizedBox(height: 30),
 
-              ElevatedButton(
+              FilledButton(
                 onPressed: _saveTrip,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
                 child: Text(_isEditing ? 'Save Changes' : 'Create Trip'),
               ),
             ],
@@ -226,4 +216,3 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     );
   }
 }
-
