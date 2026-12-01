@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
+import '../widgets/app_drawer.dart';
 import 'parking_screen.dart';
 
 class PlacesScreen extends StatefulWidget {
@@ -23,8 +24,18 @@ class _PlacesScreenState extends State<PlacesScreen> {
 
   static const Color _pink = Color(0xFFC15E76);
   static const Color _darkPink = Color(0xFF91485D);
-  static const Color _lightPink = Color(0xFFFFF0F1);
-  static const Color _background = Color(0xFFFFF8F7);
+
+  // Colours that change with the theme (light mode keeps the original look).
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ColorScheme get _scheme => Theme.of(context).colorScheme;
+  Color get _background => _isDark ? _scheme.surface : const Color(0xFFFFF8F7);
+  Color get _cardColor => _isDark ? _scheme.surfaceContainerHigh : Colors.white;
+  Color get _borderColor =>
+      _isDark ? _scheme.outlineVariant : const Color(0xFFF0DCDD);
+  Color get _mutedText => _isDark ? _scheme.onSurfaceVariant : Colors.black54;
+  Color get _iconBoxColor =>
+      _isDark ? _scheme.primaryContainer : const Color(0xFFFFE5E8);
+  Color get _iconColor => _isDark ? _scheme.onPrimaryContainer : _darkPink;
 
   List<Place> get _places => _service.placesFor(widget.trip.id);
 
@@ -216,9 +227,9 @@ class _PlacesScreenState extends State<PlacesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _cardColor,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFFF0E2E3)),
+        border: Border.all(color: _borderColor),
       ),
       child: TextField(
         onChanged: (value) {
@@ -228,7 +239,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
           hintText: 'Search for places...',
           prefixIcon: Icon(Icons.search, size: 20),
           border: InputBorder.none,
-          hintStyle: TextStyle(fontSize: 13),
+          hintStyle: TextStyle(fontSize: 15),
         ),
       ),
     );
@@ -273,10 +284,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
-      color: Colors.white,
+      color: _cardColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFF0DCDD)),
+        side: BorderSide(color: _borderColor),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -286,12 +297,12 @@ class _PlacesScreenState extends State<PlacesScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFE5E8),
+                color: _iconBoxColor,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(
                 _iconForPlace(place.name),
-                color: _darkPink,
+                color: _iconColor,
                 size: 24,
               ),
             ),
@@ -303,28 +314,21 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   Text(
                     place.name,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.near_me_outlined,
-                        size: 12,
-                        color: Colors.black54,
-                      ),
+                      Icon(Icons.near_me_outlined, size: 12, color: _mutedText),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           place.address,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.black54,
-                          ),
+                          style: TextStyle(fontSize: 14, color: _mutedText),
                         ),
                       ),
                     ],
@@ -336,7 +340,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
               tooltip: 'Delete place',
               onPressed: _saving ? null : () => _deletePlace(place),
               icon: const Icon(Icons.more_vert, size: 21),
-              color: Colors.black54,
+              color: _mutedText,
             ),
           ],
         ),
@@ -349,16 +353,14 @@ class _PlacesScreenState extends State<PlacesScreen> {
     final places = _filteredPlaces;
 
     return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Places & Map',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-        ),
+      endDrawer: AppDrawer(
+        trip: widget.trip,
+        onReturn: () {
+          if (mounted) setState(() {});
+        },
       ),
+      backgroundColor: _background,
+      appBar: AppBar(title: const Text('Places & Map')),
       body: SafeArea(
         child: Column(
           children: [
@@ -371,6 +373,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   _buildMapPreview(),
                   const SizedBox(height: 12),
 
+                  // Open the parking location and directions screen.
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -393,17 +396,18 @@ class _PlacesScreenState extends State<PlacesScreen> {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 20),
                   const Text(
                     'Saved Places',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
                   if (places.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: _cardColor,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Column(
@@ -414,16 +418,16 @@ class _PlacesScreenState extends State<PlacesScreen> {
                             _searchQuery.isEmpty
                                 ? 'No saved places yet.'
                                 : 'No places found.',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 5),
-                          const Text(
+                          Text(
                             'Add a place to keep track of your destinations.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
+                            style: TextStyle(fontSize: 15, color: _mutedText),
                           ),
                         ],
                       ),
@@ -435,24 +439,16 @@ class _PlacesScreenState extends State<PlacesScreen> {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: _background,
-                border: Border(top: BorderSide(color: Color(0xFFF0DCDD))),
+                border: Border(top: BorderSide(color: _borderColor)),
               ),
               child: SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
+                child: FilledButton.icon(
                   onPressed: _saving ? null : _addPlace,
                   icon: const Icon(Icons.add, size: 19),
                   label: Text(_saving ? 'Saving...' : 'Add Place'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _darkPink,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
                 ),
               ),
             ),
