@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geocoding/geocoding.dart'; //allows conversion from address to coordinates
+//geocoding imports and usage learned from: https://pub.dev/packages/geocoding
 
 import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
+import '../services/directions_service.dart';
 
 class PlacesScreen extends StatefulWidget {
   const PlacesScreen({super.key, required this.trip});
@@ -17,8 +20,19 @@ class PlacesScreen extends StatefulWidget {
 
 class _PlacesScreenState extends State<PlacesScreen> {
   final TripService _service = TripService.instance;
+  final Geocoding geocoding = Geocoding(); //geocoding import
+  final DirectionsService _directionsService = DirectionsService();
+
+  //for directions service, to get route between two places. learned from:
+  Place? _startPlace;
+  Place? _destinationPlace;
+  RouteResult? _routeResult;
+  GoogleMapController? _mapController;
 
   bool _saving = false;
+  final Map<int, LatLng> _itineraryCoordinates =
+      {}; //store coordinates of itinerary items for directions
+  bool _calculatingRoute = false;
   String _searchQuery = '';
 
   static const Color _pink = Color(0xFFC15E76);
@@ -36,6 +50,12 @@ class _PlacesScreenState extends State<PlacesScreen> {
   Color get _iconBoxColor =>
       _isDark ? _scheme.primaryContainer : const Color(0xFFFFE5E8);
   Color get _iconColor => _isDark ? _scheme.onPrimaryContainer : _darkPink;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadItineraryMarkers();
+  }
 
   List<Place> get _places => _service.placesFor(widget.trip.id);
 
@@ -137,23 +157,40 @@ class _PlacesScreenState extends State<PlacesScreen> {
         ) +
         1;
 
-    final place = Place(
-      id: nextId,
-      tripId: widget.trip.id,
-      name: result['name']!,
-      address: result['address']!,
-    );
-
     try {
+      //need geocoding. as class to access functions
+      final locations = await geocoding.locationFromAddress(result['address']!);
+
+      if (locations.isEmpty) {
+        _showSnackBar('Could not find coordinates for this address.');
+        return;
+      }
+
+      final place = Place(
+        id: nextId,
+        tripId: widget.trip.id,
+        name: result['name']!,
+        address: result['address']!,
+        latitude: locations.first.latitude,
+        longitude: locations.first.longitude,
+      );
+
       _service.places.add(place);
-      await _service.saveAllData();
+
+      try {
+        await _service.saveAllData();
+      } catch (error) {
+        _service.places.remove(place);
+        _showSnackBar('Could not save this place.');
+        return;
+      }
 
       if (!mounted) return;
+
       setState(() => _searchQuery = '');
       _showSnackBar('Place added to your trip!');
     } catch (error) {
-      _service.places.remove(place);
-      _showSnackBar('Could not save this place.');
+      _showSnackBar('Could not find this location. Check the address.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -245,12 +282,217 @@ class _PlacesScreenState extends State<PlacesScreen> {
     );
   }
 
-  Widget _buildMapPreview() {
-    // Create a marker for each saved place with valid coordinates.
-    debugPrint('SAVED PLACES:');
-    for (final place in _places) {
-      debugPrint('${place.name}: ${place.latitude}, ${place.longitude}');
+  Widget _buildDirectionsSection() {
+    final validPlaces = _places
+        .where((place) => place.latitude != 0.0 || place.longitude != 0.0)
+        .toList();
+
+    return Card(
+      color: _cardColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: _borderColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Get Directions',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+
+            DropdownButtonFormField<Place>(
+              initialValue: _startPlace,
+              decoration: const InputDecoration(
+                labelText: 'Starting location',
+                border: OutlineInputBorder(),
+              ),
+              items: validPlaces.map((place) {
+                return DropdownMenuItem<Place>(
+                  value: place,
+                  child: Text(place.name),
+                );
+              }).toList(),
+              onChanged: (place) {
+                setState(() {
+                  _startPlace = place;
+                  _routeResult = null;
+                });
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            DropdownButtonFormField<Place>(
+              initialValue: _destinationPlace,
+              decoration: const InputDecoration(
+                labelText: 'Destination',
+                border: OutlineInputBorder(),
+              ),
+              items: validPlaces.map((place) {
+                return DropdownMenuItem<Place>(
+                  value: place,
+                  child: Text(place.name),
+                );
+              }).toList(),
+              onChanged: (place) {
+                setState(() {
+                  _destinationPlace = place;
+                  _routeResult = null;
+                });
+              },
+            ),
+
+            const SizedBox(height: 14),
+
+            FilledButton.icon(
+              onPressed: _calculatingRoute || validPlaces.length < 2
+                  ? null
+                  : _calculateRoute,
+              icon: const Icon(Icons.directions),
+              label: Text(
+                _calculatingRoute ? 'Calculating...' : 'Get Directions',
+              ),
+            ),
+            if (_routeResult != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Distance: '
+                '${(_routeResult!.distanceMeters / 1000).toStringAsFixed(2)} km',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Estimated travel time: '
+                '${_routeResult!.duration.inMinutes} minutes',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+
+            if (validPlaces.length < 2)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'Add at least two places with valid coordinates to get directions.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _calculateRoute() async {
+    if (_startPlace == null || _destinationPlace == null) {
+      _showSnackBar('Please select both locations.');
+      return;
     }
+
+    if (_startPlace!.id == _destinationPlace!.id) {
+      _showSnackBar('Please select two different places.');
+      return;
+    }
+
+    setState(() {
+      _calculatingRoute = true;
+      _routeResult = null;
+    });
+
+    try {
+      final result = await _directionsService.getRoute(
+        origin: LatLng(_startPlace!.latitude, _startPlace!.longitude),
+        destination: LatLng(
+          _destinationPlace!.latitude,
+          _destinationPlace!.longitude,
+        ),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _routeResult = result;
+      });
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fitMapToRoute();
+      });
+
+      _showSnackBar('Route calculated successfully!');
+    } catch (error) {
+      if (!mounted) return;
+      _showSnackBar('Could not calculate route: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _calculatingRoute = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadItineraryMarkers() async {
+    final activities = _service.itineraryFor(widget.trip.id);
+
+    for (final activity in activities) {
+      if (activity.location.trim().isEmpty) {
+        continue;
+      }
+
+      try {
+        final locations = await geocoding.locationFromAddress(
+          activity.location,
+        );
+
+        if (locations.isNotEmpty) {
+          _itineraryCoordinates[activity.id] = LatLng(
+            locations.first.latitude,
+            locations.first.longitude,
+          );
+        }
+      } catch (error) {
+        debugPrint('Could not find location for ${activity.title}: $error');
+      }
+    }
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _fitMapToRoute() {
+    if (_mapController == null || _routeResult == null) return;
+
+    final points = _routeResult!.points;
+
+    if (points.isEmpty) return;
+
+    double minLat = points.first.latitude;
+    double maxLat = points.first.latitude;
+    double minLng = points.first.longitude;
+    double maxLng = points.first.longitude;
+
+    for (final point in points) {
+      if (point.latitude < minLat) minLat = point.latitude;
+      if (point.latitude > maxLat) maxLat = point.latitude;
+      if (point.longitude < minLng) minLng = point.longitude;
+      if (point.longitude > maxLng) maxLng = point.longitude;
+    }
+
+    final bounds = LatLngBounds(
+      southwest: LatLng(minLat, minLng),
+      northeast: LatLng(maxLat, maxLng),
+    );
+
+    _mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 35));
+  }
+
+  Widget _buildMapPreview() {
+    //create markers for saved places
     final Set<Marker> markers = _places
         .where((place) => place.latitude != 0.0 || place.longitude != 0.0)
         .map((place) {
@@ -262,17 +504,67 @@ class _PlacesScreenState extends State<PlacesScreen> {
         })
         .toSet();
 
+    //add itinerary activity markers in blue
+    for (final activity in _service.itineraryFor(widget.trip.id)) {
+      final coordinates = _itineraryCoordinates[activity.id];
+
+      if (coordinates != null) {
+        markers.add(
+          Marker(
+            markerId: MarkerId('itinerary_${activity.id}'),
+            position: coordinates,
+            icon: BitmapDescriptor.defaultMarkerWithHue(
+              BitmapDescriptor.hueAzure,
+            ),
+            infoWindow: InfoWindow(
+              title: activity.title,
+              snippet: activity.location,
+            ),
+          ),
+        );
+      }
+    }
+
+    //draw calculated route
+    final Set<Polyline> polylines = {};
+
+    if (_routeResult != null) {
+      polylines.add(
+        Polyline(
+          polylineId: const PolylineId('route'),
+          points: _routeResult!.points,
+          color: _pink,
+          width: 5,
+        ),
+      );
+    }
+    final validPlaces = _places
+        .where((place) => place.latitude != 0.0 || place.longitude != 0.0)
+        .toList();
+
+    final initialPosition = validPlaces.isNotEmpty
+        ? LatLng(validPlaces.first.latitude, validPlaces.first.longitude)
+        : const LatLng(45.5019, -73.5674);
+
     return Container(
       height: 180,
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
       child: GoogleMap(
-        initialCameraPosition: const CameraPosition(
-          target: LatLng(45.5019, -73.5674),
-          zoom: 11,
+        onMapCreated: (controller) {
+          _mapController = controller;
+
+          if (_routeResult != null) {
+            _fitMapToRoute();
+          }
+        },
+        initialCameraPosition: CameraPosition(
+          target: initialPosition,
+          zoom: 12,
         ),
         markers: markers,
+        polylines: polylines, //will displays lines of route
         mapType: MapType.normal,
         zoomControlsEnabled: true,
         myLocationButtonEnabled: false,
@@ -371,6 +663,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   _buildSearchBar(),
                   const SizedBox(height: 12),
                   _buildMapPreview(),
+                  const SizedBox(height: 12),
+                  _buildDirectionsSection(),
                   const SizedBox(height: 20),
                   const Text(
                     'Saved Places',
