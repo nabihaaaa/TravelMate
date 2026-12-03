@@ -1,12 +1,17 @@
-
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- NEW: Allow TravelMate to display notifications -->
+    <!-- Permissions for GPS and location services -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+    <!-- Required for Google Maps and online directions -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Allow TravelMate to display notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
-    <!-- NEW: Allow scheduled reminders after device restart -->
+    <!-- Allow scheduled reminders after device restart -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-
     <application
         android:label="travelmate"
         android:name="${applicationName}"
@@ -36,12 +41,12 @@
             </intent-filter>
         </activity>
 
-        <!-- NEW: Receiver for scheduled notifications -->
+        <!-- Receiver for scheduled notifications -->
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
 
-        <!-- NEW: Restore scheduled notifications after reboot -->
+        <!-- Restore scheduled notifications after reboot -->
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

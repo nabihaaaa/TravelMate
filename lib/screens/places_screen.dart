@@ -7,6 +7,7 @@ import '../models/place.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
 import '../widgets/app_drawer.dart';
+import 'parking_screen.dart';
 import '../services/directions_service.dart';
 
 class PlacesScreen extends StatefulWidget {
@@ -37,7 +38,6 @@ class _PlacesScreenState extends State<PlacesScreen> {
 
   static const Color _pink = Color(0xFFC15E76);
   static const Color _darkPink = Color(0xFF91485D);
-  static const Color _lightPink = Color(0xFFFFF0F1);
 
   // Colours that change with the theme (light mode keeps the original look).
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
@@ -664,6 +664,31 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   const SizedBox(height: 12),
                   _buildMapPreview(),
                   const SizedBox(height: 12),
+
+                  // Open the parking location and directions screen.
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ParkingScreen(trip: widget.trip),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.local_parking),
+                      label: const Text('Find My Parked Car'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context)
+                            .colorScheme
+                            .onPrimary,
+                      ),
+                    ),
+                  ),
+
                   _buildDirectionsSection(),
                   const SizedBox(height: 20),
                   const Text(
