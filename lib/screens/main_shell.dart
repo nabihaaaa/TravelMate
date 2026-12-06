@@ -1,5 +1,6 @@
-// Owner: Person 3. The bottom navigation shell (Home / Settings).
-// Same pattern as the course BottomNavigationBar example.
+// File: main_shell.dart
+// Purpose: Bottom navigation shell that switches between Home and Settings.
+// Owner: Shared – maintained by the team.
 
 import 'package:flutter/material.dart';
 

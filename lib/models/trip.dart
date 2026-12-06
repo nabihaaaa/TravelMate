@@ -1,3 +1,8 @@
+// File: trip.dart
+// Purpose: Trip data model (name, destination, dates, notes, budget) and
+// conversion to/from a Map for storage.
+// Owner: Shared – maintained by the team.
+
 class Trip {
   final int id;
   String name;

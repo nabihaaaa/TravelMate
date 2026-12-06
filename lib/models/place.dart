@@ -1,3 +1,8 @@
+// File: place.dart
+// Purpose: Saved place data model (name, address, latitude, longitude) and
+// conversion to/from a Map for storage.
+// Owner: Shared – maintained by the team.
+
 class Place {
   final int id;
   final int tripId;

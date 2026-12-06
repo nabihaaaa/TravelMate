@@ -1,3 +1,8 @@
+// File: safety_screen.dart
+// Purpose: Travel safety screen: trusted contacts, emergency info, safety
+// notes and a daily check-in reminder for a trip.
+// Owner: Nabiha.
+
 import 'package:flutter/material.dart';
 
 import '../models/trip.dart';

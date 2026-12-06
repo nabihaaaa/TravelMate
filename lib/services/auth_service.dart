@@ -1,3 +1,7 @@
+// File: auth_service.dart
+// Purpose: Firebase Authentication helpers: register, log in, guest sign-in,
+// upgrading a guest to an account, and log out.
+// Owner: Firdous.
 
 import 'package:firebase_auth/firebase_auth.dart';
 

@@ -1,3 +1,8 @@
+// File: directions_service.dart
+// Purpose: Requests a route between two points from the Google Routes API
+// (HTTP request) and returns the path, distance and travel time.
+// Owner: Nabiha.
+
 import 'dart:async';
 import 'dart:convert';
 

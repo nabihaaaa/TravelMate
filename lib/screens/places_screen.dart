@@ -1,3 +1,8 @@
+// File: places_screen.dart
+// Purpose: Shows saved places on a Google Map and in a list; users can add
+// places by address (geocoding), delete them and get directions.
+// Owner: Nabiha (originally Firdous).
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart'; //allows conversion from address to coordinates

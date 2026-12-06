@@ -1,3 +1,8 @@
+// File: packing_item.dart
+// Purpose: Packing list item data model (name, category, packed or not) and
+// conversion to/from a Map for storage.
+// Owner: Shared – maintained by the team.
+
 class PackingItem {
   final int id;
   final int tripId;

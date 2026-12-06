@@ -1,3 +1,7 @@
+// File: settings_screen.dart
+// Purpose: Settings screen: dark mode switch plus account options
+// (create an account from guest, log out).
+// Owner: Sruthika (account options by Firdous).
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';

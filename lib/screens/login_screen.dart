@@ -1,3 +1,7 @@
+// File: login_screen.dart
+// Purpose: Login screen with email/password validation and a
+// continue-as-guest option.
+// Owner: Firdous.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
