@@ -4,7 +4,6 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 import 'routes.dart';
-import 'services/trip_service.dart';
 import 'services/theme_service.dart';
 import 'services/notification_service.dart';
 import 'package:flutter/foundation.dart';
@@ -16,9 +15,6 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  // Load saved trip information.
-  await TripService.instance.loadAllData();
 
   // Load the user's saved theme preference.
   await ThemeService.loadTheme();
