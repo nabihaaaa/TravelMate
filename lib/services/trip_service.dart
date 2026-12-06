@@ -9,6 +9,8 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/expense.dart';
 import '../models/itinerary_item.dart';
@@ -20,6 +22,26 @@ class TripService {
   TripService._();
 
   static final TripService instance = TripService._();
+
+  // Firebase database and authentication.
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Get the currently authenticated user's ID.
+  String? get _userId => _auth.currentUser?.uid;
+
+  // Reference to the current user's saved application data.
+  DocumentReference<Map<String, dynamic>>? get _userDataRef {
+    final uid = _userId;
+
+    if (uid == null) return null;
+
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('travelmate')
+        .doc('app_data');
+  }
 
   static const String _tripsKey = 'saved_trips';
   static const String _itineraryKey = 'saved_itinerary';
@@ -33,8 +55,282 @@ class TripService {
   static const String _checkInTimesKey = 'check_in_times';
   static const String _checkInEnabledKey = 'check_in_enabled';
 
+  static const String _migrationOwnerKey = 'firebase_migration_owner';
+
+  static const List<String> _legacyKeys = [
+    _tripsKey,
+    _itineraryKey,
+    _packingKey,
+    _expensesKey,
+    _placesKey,
+    _contactsKey,
+    _safetyNotesKey,
+    _emergencyInfoKey,
+    _checkInTimesKey,
+    _checkInEnabledKey,
+  ];
+
+  // Convert all application data into a Firestore-compatible map.
+  Map<String, dynamic> _buildUserData() {
+    return {
+      'trips': trips.map((trip) => trip.toMap()).toList(),
+      'itinerary': itinerary.map((item) => item.toMap()).toList(),
+      'packing': packing.map((item) => item.toMap()).toList(),
+      'expenses': expenses.map((item) => item.toMap()).toList(),
+      'places': places.map((item) => item.toMap()).toList(),
+      'trustedContacts': trustedContacts,
+      'safetyNotes': safetyNotes.map(
+        (key, value) => MapEntry(key.toString(), value),
+      ),
+      'emergencyInfo': emergencyInfo.map(
+        (key, value) => MapEntry(key.toString(), value),
+      ),
+      'checkInTimes': checkInTimes.map(
+        (key, value) => MapEntry(key.toString(), value),
+      ),
+      'checkInEnabled': checkInEnabled.toList(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  // Restore saved application data from Firestore.
+  void _restoreUserData(Map<String, dynamic> data) {
+    trips
+      ..clear()
+      ..addAll(
+        (data['trips'] as List? ?? []).map(
+          (item) => Trip.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    itinerary
+      ..clear()
+      ..addAll(
+        (data['itinerary'] as List? ?? []).map(
+          (item) => ItineraryItem.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    packing
+      ..clear()
+      ..addAll(
+        (data['packing'] as List? ?? []).map(
+          (item) => PackingItem.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    expenses
+      ..clear()
+      ..addAll(
+        (data['expenses'] as List? ?? []).map(
+          (item) => Expense.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    places
+      ..clear()
+      ..addAll(
+        (data['places'] as List? ?? []).map(
+          (item) => Place.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    trustedContacts
+      ..clear()
+      ..addAll(
+        (data['trustedContacts'] as List? ?? []).map(
+          (item) => Map<String, dynamic>.from(item as Map),
+        ),
+      );
+
+    safetyNotes
+      ..clear()
+      ..addAll(
+        (data['safetyNotes'] as Map? ?? {}).map(
+          (key, value) =>
+              MapEntry(int.parse(key.toString()), value.toString()),
+        ),
+      );
+
+    emergencyInfo
+      ..clear()
+      ..addAll(
+        (data['emergencyInfo'] as Map? ?? {}).map(
+          (key, value) =>
+              MapEntry(int.parse(key.toString()), value.toString()),
+        ),
+      );
+
+    checkInTimes
+      ..clear()
+      ..addAll(
+        (data['checkInTimes'] as Map? ?? {}).map(
+          (key, value) =>
+              MapEntry(int.parse(key.toString()), value.toString()),
+        ),
+      );
+
+    checkInEnabled
+      ..clear()
+      ..addAll(
+        (data['checkInEnabled'] as List? ?? []).map(
+          (id) => id as int,
+        ),
+      );
+  }
+
+  // Track which user's data is currently loaded.
+  String? _loadedUserId;
+
+  // Clear in-memory data when switching accounts.
+  void clearUserData() {
+    trips.clear();
+    itinerary.clear();
+    packing.clear();
+    expenses.clear();
+    places.clear();
+    trustedContacts.clear();
+    safetyNotes.clear();
+    emergencyInfo.clear();
+    checkInTimes.clear();
+    checkInEnabled.clear();
+
+    _loadedUserId = null;
+  }
+
+  // Save the current user's application data to Firestore.
+  Future<void> saveToFirebase() async {
+    final uid = _userId;
+    final reference = _userDataRef;
+
+    if (uid == null || reference == null) {
+      throw StateError('No authenticated user');
+    }
+
+    if (_loadedUserId != uid) {
+      throw StateError('Current user data has not been loaded');
+    }
+
+    await reference.set(_buildUserData());
+  }
+
+  // Load the current user's application data from Firestore.
+  Future<void> loadFromFirebase() async {
+    final uid = _userId;
+    final reference = _userDataRef;
+
+    clearUserData();
+
+    if (uid == null || reference == null) return;
+
+    final snapshot = await reference.get(
+      const GetOptions(source: Source.server),
+    );
+
+    // Prevent loading data if the account changed during retrieval.
+    if (_userId != uid) return;
+
+    final data = snapshot.data();
+
+    if (snapshot.exists && data != null) {
+      _restoreUserData(data);
+    }
+
+    _loadedUserId = uid;
+  }
+
+  // Check whether existing local data can be migrated.
+  Future<bool> hasLegacyData() async {
+    final uid = _userId;
+
+    if (uid == null || _loadedUserId != uid) return false;
+
+    final prefs = await SharedPreferences.getInstance();
+    final owner = prefs.getString(_migrationOwnerKey);
+
+    if (owner != null && owner != uid) return false;
+
+    final hasData = _legacyKeys.any(
+      (key) => prefs.containsKey(key),
+    );
+
+    if (!hasData) return false;
+
+    final reference = _userDataRef;
+    if (reference == null || _userId != uid) return false;
+
+    final snapshot = await reference.get(
+      const GetOptions(source: Source.server),
+    );
+
+    return _userId == uid && !snapshot.exists;
+  }
+
+  // Migrate existing local data after user confirmation.
+  Future<void> migrateLocalData() async {
+    final uid = _userId;
+    final reference = _userDataRef;
+
+    if (uid == null || reference == null) {
+      throw StateError('No authenticated user');
+    }
+
+    if (!await hasLegacyData() || _userId != uid) {
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+
+    if (_userId != uid) return;
+
+    // Associate the legacy data with the confirmed account.
+    final claimed = await prefs.setString(_migrationOwnerKey, uid);
+
+    if (!claimed) {
+      throw StateError('Unable to record migration ownership');
+    }
+
+    if (_userId != uid) return;
+
+    // Load legacy data into an isolated service instance.
+    final legacy = TripService._();
+    legacy.clearUserData();
+    await legacy._loadLocalData();
+
+    if (_userId != uid) return;
+
+    final data = legacy._buildUserData();
+
+    // Never overwrite an existing Firebase document.
+    await _firestore.runTransaction((transaction) async {
+      if (_userId != uid) {
+        throw StateError('Account changed during migration');
+      }
+
+      final snapshot = await transaction.get(reference);
+
+      if (!snapshot.exists) {
+        transaction.set(reference, data);
+      }
+    });
+
+    if (_userId == uid) {
+      await loadFromFirebase();
+    }
+  }
+
   // Load saved trips.
-  Future<void> loadTrips() async {
+  Future<void> _loadLocalTrips() async {
     final prefs = await SharedPreferences.getInstance();
     final savedData = prefs.getString(_tripsKey);
 
@@ -55,79 +351,30 @@ class TripService {
     }
   }
 
-  // Save trips.
   Future<void> saveTrips() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    final encodedTrips = jsonEncode(trips.map((trip) => trip.toMap()).toList());
-
-    final saved = await prefs.setString(_tripsKey, encodedTrips);
-
-    if (!saved) {
-      throw StateError('Unable to save trips');
-    }
+   await saveToFirebase();
   }
 
-  // Save all application data.
+  // Save all application data to Firebase.
   Future<void> saveAllData() async {
-    final prefs = await SharedPreferences.getInstance();
+    await saveToFirebase();
+  }
 
-    await saveTrips();
+  // Load the authenticated user's trips.
+  Future<void> loadTrips() async {
+    await loadFromFirebase();
+  }
 
-    await prefs.setString(
-      _itineraryKey,
-      jsonEncode(itinerary.map((item) => item.toMap()).toList()),
-    );
-
-    await prefs.setString(
-      _packingKey,
-      jsonEncode(packing.map((item) => item.toMap()).toList()),
-    );
-
-    await prefs.setString(
-      _expensesKey,
-      jsonEncode(expenses.map((item) => item.toMap()).toList()),
-    );
-
-    await prefs.setString(
-      _placesKey,
-      jsonEncode(places.map((item) => item.toMap()).toList()),
-    );
-
-    await prefs.setString(_contactsKey, jsonEncode(trustedContacts));
-
-    await prefs.setString(
-      _safetyNotesKey,
-      jsonEncode(
-        safetyNotes.map((key, value) => MapEntry(key.toString(), value)),
-      ),
-    );
-
-    await prefs.setString(
-      _emergencyInfoKey,
-      jsonEncode(
-        emergencyInfo.map((key, value) => MapEntry(key.toString(), value)),
-      ),
-    );
-
-    await prefs.setString(
-      _checkInTimesKey,
-      jsonEncode(
-        checkInTimes.map((key, value) => MapEntry(key.toString(), value)),
-      ),
-    );
-
-    await prefs.setString(
-      _checkInEnabledKey,
-      jsonEncode(checkInEnabled.toList()),
-    );
+  // Load all data for the authenticated user.
+  Future<void> loadAllData() async {
+    await loadFromFirebase();
   }
 
   // Load all application data.
-  Future<void> loadAllData() async {
+  Future<void> _loadLocalData() async {
     final prefs = await SharedPreferences.getInstance();
 
-    await loadTrips();
+    await _loadLocalTrips();
 
     final savedItinerary = prefs.getString(_itineraryKey);
 
