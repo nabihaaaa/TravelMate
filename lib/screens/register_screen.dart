@@ -1,3 +1,6 @@
+// File: register_screen.dart
+// Purpose: Account registration screen with input validation and error messages.
+// Owner: Firdous.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

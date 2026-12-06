@@ -1,3 +1,8 @@
+// File: expense.dart
+// Purpose: Trip expense data model (title, amount, category, date) and
+// conversion to/from a Map for storage.
+// Owner: Shared – maintained by the team.
+
 class Expense {
   final int id;
   final int tripId;

@@ -1,3 +1,7 @@
+// File: parking_service.dart
+// Purpose: Saves, loads and deletes a trip's parking location on the device.
+// Owner: Selena.
+
 import 'dart:convert';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';

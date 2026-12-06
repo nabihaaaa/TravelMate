@@ -1,3 +1,8 @@
+// File: trip_header_card.dart
+// Purpose: Reusable header card showing a trip's name and details at the
+// top of trip screens.
+// Owner: Zoha.
+
 import 'package:flutter/material.dart';
 
 class TripHeaderCard extends StatelessWidget {

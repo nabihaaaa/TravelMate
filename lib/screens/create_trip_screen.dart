@@ -1,5 +1,7 @@
-// OWNER: Person 2 (Se). Placeholder: replace with the Create/Edit Trip form.
-// `trip == null` means CREATE; a Trip means EDIT.
+// File: create_trip_screen.dart
+// Purpose: Create/Edit Trip form with validation and date pickers.
+// `trip == null` means create; a Trip means edit.
+// Owner: Selena.
 
 import 'package:flutter/material.dart';
 

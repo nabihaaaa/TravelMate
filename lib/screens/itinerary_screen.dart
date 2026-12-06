@@ -1,3 +1,8 @@
+// File: itinerary_screen.dart
+// Purpose: Shows a trip's activities day by day and lets users add, edit and
+// delete them, with an optional reminder before each activity.
+// Owner: Selena (activity reminders by Mariyam).
+
 import 'package:flutter/material.dart';
 
 import '../models/itinerary_item.dart';

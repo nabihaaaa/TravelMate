@@ -1,3 +1,8 @@
+// File: parking_screen.dart
+// Purpose: Saves where the user parked (current location or a spot on the
+// map), shows it with a marker and gives directions back to the car.
+// Owner: Selena.
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

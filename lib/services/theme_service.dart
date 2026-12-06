@@ -1,3 +1,7 @@
+// File: theme_service.dart
+// Purpose: Saves and loads the user's light/dark theme choice.
+// Owner: Sruthika.
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

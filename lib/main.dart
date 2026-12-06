@@ -1,3 +1,7 @@
+// File: main.dart
+// Purpose: Starts the app: sets up Firebase, loads saved data, theme and
+// notifications, then opens the first screen.
+// Owner: Shared – maintained by the team.
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';

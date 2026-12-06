@@ -1,3 +1,8 @@
+// File: itinerary_item.dart
+// Purpose: Itinerary activity data model (title, date, start time, location,
+// notes) and conversion to/from a Map for storage.
+// Owner: Shared – maintained by the team.
+
 class ItineraryItem {
   final int id;
   final int tripId;

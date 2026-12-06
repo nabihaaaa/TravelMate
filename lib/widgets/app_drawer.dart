@@ -1,3 +1,7 @@
+// File: app_drawer.dart
+// Purpose: Navigation drawer that links to the main screens and settings.
+// Owner: Zoha.
+
 import 'package:flutter/material.dart';
 
 import '../models/trip.dart';

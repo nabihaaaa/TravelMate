@@ -1,10 +1,7 @@
-// All route names and the route table live HERE (owner: Person 3).
-// To open a screen from anywhere:
-//case
-//   Navigator.pushNamed(context, Routes.dashboard, arguments: trip);
-//
-// Trip screens need a Trip passed as `arguments`.
-// createTrip takes an OPTIONAL Trip: null = create, a Trip = edit.
+// File: routes.dart
+// Purpose: All route names and the route table. Trip screens take a Trip as
+// `arguments`; createTrip takes an optional Trip (null = create, Trip = edit).
+// Owner: Shared – maintained by the team.
 
 import 'package:flutter/material.dart';
 
