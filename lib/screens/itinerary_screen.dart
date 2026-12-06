@@ -41,7 +41,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
   Color get _mutedText => _isDark ? _scheme.onSurfaceVariant : Colors.black54;
 
   late DateTime _selectedDate;
-  bool _saving = false;
+  final bool _saving = false;
 
   @override
   void initState() {

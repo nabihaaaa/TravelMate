@@ -150,7 +150,7 @@ class _PackingScreenState extends State<PackingScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  value: category,
+                  initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: _categories.map((c) {
                     return DropdownMenuItem(value: c, child: Text(c));
