@@ -6,6 +6,17 @@ CSCI 3101U Mobile Devices · Final Project Submission
 
 **Group members:** Nabiha Shah, Selena Bradshaw, Firdous Hemani, Sruthika Kunapalan, Zoha Murtuza, Mariyam Sohail
 
+## Team responsibilities
+
+| Member | Part 2 (check-in) | Final submission |
+| --- | --- | --- |
+| Nabiha Shah | Project setup, repo, shared models, routes, navigation; Safety screen | Google Maps and directions (Routes API) |
+| Selena Bradshaw | Create/Edit Trip form and Itinerary screen | Parking location and directions back to the car |
+| Firdous Hemani | Places screen and trip notifications | Firebase Authentication (login, register, guest accounts) |
+| Sruthika Kunapalan | Local storage and Settings (dark mode) | Firebase data storage and moving guest data to an account |
+| Zoha Murtuza | Home / My Trips and Trip Dashboard | Navigation drawer, dark mode fixes, UI consistency, demo video |
+| Mariyam Sohail | Packing List and Expenses screens | Trip and activity reminders, code comments, testing, report |
+
 ## Submission contents
 
 | Folder | What's inside |
@@ -63,4 +74,4 @@ See `report/` for the full feature mapping, architecture diagram, testing and ea
 
 ## Generative AI use
 
-Claude (Anthropic) was used by Mariyam Sohail to help generate and explain code for the packing, expenses and notification features, to add file header comments, with Git/GitHub steps, and to draft the progress and final reports. Prompts asked it to build those parts from the team's task list and repo, and to draft the reports from the assignment instructions. Other members' AI use is listed in the report. Every member reviewed, tested and can explain the work they submitted.
+Claude (Anthropic) was used to help generate and explain code for the packing, expenses and notification features, to add file header comments, and to draft the progress and final reports. Prompts asked it to build those parts from the team's task list and repo, and to draft the reports from the assignment instructions. Other members' AI use is listed in the report. Every member reviewed, tested and can explain the work they submitted.
